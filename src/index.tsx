@@ -1,6 +1,5 @@
 'use client';
 
-import * as DialogPrimitive from '@radix-ui/react-dialog';
 import React from 'react';
 import { DrawerContext, useDrawerContext } from './context';
 import './style.css';
@@ -665,71 +664,64 @@ export function Root({
   }, [modal]);
 
   return (
-    <DialogPrimitive.Root
-      defaultOpen={defaultOpen}
-      onOpenChange={(open) => {
-        if (!dismissible && !open) return;
-        if (open) {
-          setHasBeenOpened(true);
-        } else {
-          closeDrawer(true);
-        }
-
-        setIsOpen(open);
+    <DrawerContext.Provider
+      value={{
+        activeSnapPoint,
+        snapPoints,
+        setActiveSnapPoint,
+        drawerRef,
+        overlayRef,
+        onOpenChange: (open: boolean) => {
+          if (!dismissible && !open) return;
+          if (open) {
+            setHasBeenOpened(true);
+          } else {
+            closeDrawer(true);
+          }
+          setIsOpen(open);
+          onOpenChange?.(open);
+        },
+        onPress,
+        onRelease,
+        onDrag,
+        dismissible,
+        shouldAnimate,
+        handleOnly,
+        isOpen,
+        isDragging,
+        shouldFade,
+        closeDrawer,
+        onNestedDrag,
+        onNestedOpenChange,
+        onNestedRelease,
+        keyboardIsOpen,
+        modal,
+        snapPointsOffset,
+        activeSnapPointIndex,
+        direction,
+        container,
+        autoFocus,
       }}
-      open={isOpen}
-      modal={modal}
     >
-      <DrawerContext.Provider
-        value={{
-          activeSnapPoint,
-          snapPoints,
-          setActiveSnapPoint,
-          drawerRef,
-          overlayRef,
-          onOpenChange,
-          onPress,
-          onRelease,
-          onDrag,
-          dismissible,
-          shouldAnimate,
-          handleOnly,
-          isOpen,
-          isDragging,
-          shouldFade,
-          closeDrawer,
-          onNestedDrag,
-          onNestedOpenChange,
-          onNestedRelease,
-          keyboardIsOpen,
-          modal,
-          snapPointsOffset,
-          activeSnapPointIndex,
-          direction,
-          container,
-          autoFocus,
-        }}
-      >
-        {children}
-      </DrawerContext.Provider>
-    </DialogPrimitive.Root>
+      {children}
+    </DrawerContext.Provider>
   );
 }
 
-export const Overlay = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>>(
+export const Overlay = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<'div'>>(
   function ({ ...rest }, ref) {
     const { overlayRef, snapPoints, onRelease, shouldFade, isOpen, modal, shouldAnimate } = useDrawerContext();
     const composedRef = useComposedRefs(ref, overlayRef);
     const hasSnapPoints = snapPoints && snapPoints.length > 0;
     const onMouseUp = React.useCallback((event: React.PointerEvent<HTMLDivElement>) => onRelease(event), [onRelease]);
 
-    // Overlay is the component that is locking scroll, removing it will unlock the scroll without having to dig into Radix's Dialog library
-    if (!modal) {
+    // Overlay is the component that is locking scroll, removing it will unlock the scroll without having to dig into React Aria's Modal library
+    if (!modal || !isOpen) {
       return null;
     }
 
     return (
-      <DialogPrimitive.Overlay
+      <div
         onMouseUp={onMouseUp}
         ref={composedRef}
         data-vaul-overlay=""
@@ -744,12 +736,9 @@ export const Overlay = React.forwardRef<HTMLDivElement, React.ComponentPropsWith
 
 Overlay.displayName = 'Drawer.Overlay';
 
-export type ContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>;
+export type ContentProps = React.ComponentPropsWithoutRef<'div'>;
 
-export const Content = React.forwardRef<HTMLDivElement, ContentProps>(function (
-  { onPointerDownOutside, style, onOpenAutoFocus, ...rest },
-  ref,
-) {
+export const Content = React.forwardRef<HTMLDivElement, ContentProps>(function ({ style, onFocus, ...rest }, ref) {
   const {
     drawerRef,
     onPress,
@@ -766,7 +755,14 @@ export const Content = React.forwardRef<HTMLDivElement, ContentProps>(function (
     handleOnly,
     shouldAnimate,
     autoFocus,
+    dismissible,
+    closeDrawer,
   } = useDrawerContext();
+  
+  // Don't render content when drawer is closed
+  if (!isOpen) {
+    return null;
+  }
   // Needed to use transition instead of animations
   const [delayedSnapPoints, setDelayedSnapPoints] = React.useState(false);
   const composedRef = useComposedRefs(ref, drawerRef);
@@ -813,8 +809,37 @@ export const Content = React.forwardRef<HTMLDivElement, ContentProps>(function (
     onRelease(event);
   }
 
+  const handleFocus = React.useCallback(
+    (e: React.FocusEvent<HTMLDivElement>) => {
+      onFocus?.(e);
+
+      if (!autoFocus) {
+        e.preventDefault();
+      }
+    },
+    [onFocus, autoFocus],
+  );
+
+  const handleClickOutside = React.useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (!modal || !drawerRef.current) return;
+
+      // Check if the click is outside the drawer content
+      if (!drawerRef.current.contains(e.target as Node)) {
+        if (dismissible) {
+          closeDrawer();
+        }
+
+        if (keyboardIsOpen.current) {
+          keyboardIsOpen.current = false;
+        }
+      }
+    },
+    [modal, dismissible, closeDrawer, keyboardIsOpen],
+  );
+
   return (
-    <DialogPrimitive.Content
+    <div
       data-vaul-drawer-direction={direction}
       data-vaul-drawer=""
       data-vaul-delayed-snap-points={delayedSnapPoints ? 'true' : 'false'}
@@ -837,31 +862,7 @@ export const Content = React.forwardRef<HTMLDivElement, ContentProps>(function (
         pointerStartRef.current = { x: event.pageX, y: event.pageY };
         onPress(event);
       }}
-      onOpenAutoFocus={(e) => {
-        onOpenAutoFocus?.(e);
-
-        if (!autoFocus) {
-          e.preventDefault();
-        }
-      }}
-      onPointerDownOutside={(e) => {
-        onPointerDownOutside?.(e);
-
-        if (!modal || e.defaultPrevented) {
-          e.preventDefault();
-          return;
-        }
-
-        if (keyboardIsOpen.current) {
-          keyboardIsOpen.current = false;
-        }
-      }}
-      onFocusOutside={(e) => {
-        if (!modal) {
-          e.preventDefault();
-          return;
-        }
-      }}
+      onFocus={handleFocus}
       onPointerMove={(event) => {
         lastKnownPointerEventRef.current = event;
         if (handleOnly) return;
@@ -1040,24 +1041,44 @@ export function NestedRoot({ onDrag, onOpenChange, open: nestedIsOpen, ...rest }
   );
 }
 
-type PortalProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Portal>;
+// Trigger component that works with button children
+export const Trigger = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement> & { asChild?: boolean }>(
+  function ({ children, asChild, ...props }, ref) {
+    const { isOpen, onOpenChange } = useDrawerContext();
 
-export function Portal(props: PortalProps) {
-  const context = useDrawerContext();
-  const { container = context.container, ...portalProps } = props;
+    const handleClick = () => {
+      if (onOpenChange) {
+        onOpenChange(!isOpen);
+      }
+    };
 
-  return <DialogPrimitive.Portal container={container} {...portalProps} />;
-}
+    // If asChild is true, clone the child and add the onClick handler
+    if (asChild && React.isValidElement(children)) {
+      return React.cloneElement(children as React.ReactElement<any>, {
+        ...props,
+        onClick: (e: React.MouseEvent) => {
+          (children as React.ReactElement<any>).props.onClick?.(e);
+          handleClick();
+        },
+        ref,
+      });
+    }
+
+    return (
+      <button {...props} ref={ref as React.Ref<HTMLButtonElement>} onClick={handleClick}>
+        {children}
+      </button>
+    );
+  },
+);
+
+Trigger.displayName = 'Drawer.Trigger';
 
 export const Drawer = {
   Root,
   NestedRoot,
   Content,
   Overlay,
-  Trigger: DialogPrimitive.Trigger,
-  Portal,
+  Trigger,
   Handle,
-  Close: DialogPrimitive.Close,
-  Title: DialogPrimitive.Title,
-  Description: DialogPrimitive.Description,
 };

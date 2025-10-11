@@ -24,12 +24,12 @@ function Default() {
       >
         <Drawer.Root container={parent}>
           <Drawer.Trigger>Open Drawer</Drawer.Trigger>
-          <Drawer.Portal>
+          
             <Drawer.Overlay className="absolute inset-0 bg-black/40" />
             <Drawer.Content className="absolute bg-zinc-100 inset-x-0 rounded-t-[10px] bottom-0 h-[56%] p-6">
-              <Drawer.Title>Unstyled drawer for React.</Drawer.Title>
+              <h2>Unstyled drawer for React.</h2>
             </Drawer.Content>
-          </Drawer.Portal>
+          
         </Drawer.Root>
       </div>
     </div>
@@ -48,21 +48,21 @@ function WithNested() {
       >
         <Drawer.Root>
           <Drawer.Trigger>Open Drawer</Drawer.Trigger>
-          <Drawer.Portal container={parent}>
+          
             <Drawer.Overlay className="absolute inset-0 bg-black/40" />
             <Drawer.Content className="absolute bg-zinc-100 inset-x-0 rounded-t-[10px] bottom-0 h-[56%] p-6">
-              <Drawer.Title>Unstyled drawer for React.</Drawer.Title>
+              <h2>Unstyled drawer for React.</h2>
               <Drawer.NestedRoot container={parent}>
                 <Drawer.Trigger>Open nested drawer</Drawer.Trigger>
-                <Drawer.Portal>
+                
                   <Drawer.Overlay className="absolute inset-0 bg-black/40" />
                   <Drawer.Content className="absolute bg-zinc-100 inset-x-0 rounded-t-[10px] bottom-0 h-[56%] p-6">
-                    <Drawer.Title>Unstyled drawer for React.</Drawer.Title>
+                    <h2>Unstyled drawer for React.</h2>
                   </Drawer.Content>
-                </Drawer.Portal>
+                
               </Drawer.NestedRoot>
             </Drawer.Content>
-          </Drawer.Portal>
+          
         </Drawer.Root>
       </div>
     </div>

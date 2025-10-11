@@ -46,7 +46,6 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.37.1",
-    "@radix-ui/react-dialog": "^1.0.4",
     "@types/node": "20.5.7",
     "@types/react": "18.2.55",
     "@types/react-dom": "18.2.18",
@@ -64,6 +63,6 @@
   },
   "packageManager": "pnpm@8.8.0",
   "dependencies": {
-    "@radix-ui/react-dialog": "^1.1.1"
+    "react-aria-components": "^1.13.0"
   }
 }

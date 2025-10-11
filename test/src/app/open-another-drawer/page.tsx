@@ -17,13 +17,13 @@ export function MyDrawer({
       <Drawer.Trigger asChild onClick={() => setOpen(true)}>
         <button>Open Drawer</button>
       </Drawer.Trigger>
-      <Drawer.Portal>
+      
         <Drawer.Overlay className="fixed inset-0 bg-black/40" />
         <Drawer.Content className="bg-zinc-100 flex flex-col rounded-t-[10px] mt-24 fixed bottom-0 left-0 right-0">
           <div className="p-4 bg-white rounded-t-[10px] flex-1">
             <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-zinc-300 mb-8" />
             <div className="max-w-md mx-auto">
-              <Drawer.Title className="font-medium mb-4">Unstyled drawer for React.</Drawer.Title>
+              <h2 className="font-medium mb-4">Unstyled drawer for React.</h2>
 
               <button
                 type="button"
@@ -88,7 +88,7 @@ export function MyDrawer({
             </div>
           </div>
         </Drawer.Content>
-      </Drawer.Portal>
+      
     </Drawer.Root>
   );
 }
@@ -96,13 +96,13 @@ export function MyDrawer({
 export function MyDrawer2({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
   return (
     <Drawer.Root open={open}>
-      <Drawer.Portal>
+      
         <Drawer.Overlay className="fixed inset-0 bg-black/40" />
         <Drawer.Content className="bg-zinc-100 flex flex-col rounded-t-[10px] mt-24 fixed bottom-0 left-0 right-0">
           <div className="p-4 bg-white rounded-t-[10px] flex-1">
             <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-zinc-300 mb-8" />
             <div className="max-w-md mx-auto">
-              <Drawer.Title className="font-medium mb-4">Unstyled drawer for React.</Drawer.Title>
+              <h2 className="font-medium mb-4">Unstyled drawer for React.</h2>
               <p className="text-zinc-600 mb-2">
                 This component can be used as a replacement for a Dialog on mobile and tablet devices.
               </p>
@@ -113,7 +113,7 @@ export function MyDrawer2({ open, setOpen }: { open: boolean; setOpen: (open: bo
                   className="underline"
                   target="_blank"
                 >
-                  Radix&rsquo;s Dialog primitive
+                  React Aria Components
                 </a>{' '}
                 under the hood and is inspired by{' '}
                 <a
@@ -187,7 +187,7 @@ export function MyDrawer2({ open, setOpen }: { open: boolean; setOpen: (open: bo
             </div>
           </div>
         </Drawer.Content>
-      </Drawer.Portal>
+      
     </Drawer.Root>
   );
 }
