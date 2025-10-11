@@ -17,7 +17,6 @@ import {
 } from './constants';
 import { DrawerDirection } from './types';
 import { useControllableState } from './use-controllable-state';
-import { usePositionFixed } from './use-position-fixed';
 import { isIOS, isMobileFirefox } from './browser';
 
 export type DialogProps = {
@@ -78,7 +77,7 @@ export type DialogProps = {
    */
   disablePreventScroll?: boolean;
   /**
-   * When `true` Vaul will reposition inputs rather than scroll then into view if the keyboard is in the way.
+   * When `true` Vaul will reposition inputs rather than scroll them into view if the keyboard is in the way.
    * Setting it to `false` will fall back to the default browser behavior.
    * @default true
    */
@@ -89,7 +88,6 @@ export type DialogProps = {
    * Useful to revert any state changes for example.
    */
   onAnimationEnd?: (open: boolean) => void;
-  preventScrollRestoration?: boolean;
   autoFocus?: boolean;
 };
 
@@ -106,11 +104,9 @@ export function Root({
   fixed,
   modal = true,
   onClose,
-  noBodyStyles = false,
   direction = 'bottom',
   defaultOpen = false,
   disablePreventScroll = true,
-  preventScrollRestoration = false,
   repositionInputs = true,
   onAnimationEnd,
   container,
@@ -121,10 +117,6 @@ export function Root({
     prop: openProp,
     onChange: (o: boolean) => {
       onOpenChange?.(o);
-
-      if (!o) {
-        restorePositionSetting();
-      }
 
       setTimeout(() => {
         onAnimationEnd?.(o);
@@ -165,15 +157,6 @@ export function Root({
   usePreventScroll({
     isDisabled:
       !isOpen || isDragging || !modal || justReleased || !hasBeenOpened || !repositionInputs || !disablePreventScroll,
-  });
-
-  const { restorePositionSetting } = usePositionFixed({
-    isOpen,
-    modal,
-    nested: false,
-    hasBeenOpened,
-    preventScrollRestoration,
-    noBodyStyles,
   });
 
   function onPress(event: React.PointerEvent<HTMLDivElement>) {
@@ -537,7 +520,6 @@ export function Root({
           keyboardIsOpen,
           modal,
           direction,
-          noBodyStyles,
           container,
           autoFocus,
         }}

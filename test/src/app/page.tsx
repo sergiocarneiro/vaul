@@ -12,9 +12,6 @@ export default function Page() {
       <Link href="/default-open">Default open</Link>
       <Link href="/with-redirect">With redirect</Link>
       <Link href="/different-directions">Different directions</Link>
-      <Link href="/with-handle">With handle</Link>
-      <Link href="/open-another-drawer">Open another drawer</Link>
-      <Link href="/parent-container">Parent container</Link>
     </div>
   );
 }
