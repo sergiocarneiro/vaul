@@ -546,8 +546,6 @@ export const Overlay = React.forwardRef<HTMLDivElement, React.ComponentPropsWith
         onMouseUp={onMouseUp}
         ref={composedRef}
         data-vaul-overlay=""
-        data-vaul-snap-points="false"
-        data-vaul-snap-points-overlay="false"
         data-vaul-animate={shouldAnimate?.current ? 'true' : 'false'}
         {...rest}
       />
@@ -616,8 +614,6 @@ export const Content = React.forwardRef<HTMLDivElement, ContentProps>(function (
     <DialogPrimitive.Content
       data-vaul-drawer-direction={direction}
       data-vaul-drawer=""
-      data-vaul-delayed-snap-points="false"
-      data-vaul-snap-points="false"
       data-vaul-custom-container={container ? 'true' : 'false'}
       data-vaul-animate={shouldAnimate?.current ? 'true' : 'false'}
       {...rest}
