@@ -7,26 +7,15 @@ interface DrawerContextValue {
   onPress: (event: React.PointerEvent<HTMLDivElement>) => void;
   onRelease: (event: React.PointerEvent<HTMLDivElement> | null) => void;
   onDrag: (event: React.PointerEvent<HTMLDivElement>) => void;
-  onNestedDrag: (event: React.PointerEvent<HTMLDivElement>, percentageDragged: number) => void;
-  onNestedOpenChange: (o: boolean) => void;
-  onNestedRelease: (event: React.PointerEvent<HTMLDivElement>, open: boolean) => void;
   dismissible: boolean;
   isOpen: boolean;
   isDragging: boolean;
   keyboardIsOpen: React.MutableRefObject<boolean>;
-  snapPointsOffset: number[] | null;
-  snapPoints?: (number | string)[] | null;
-  activeSnapPointIndex?: number | null;
   modal: boolean;
-  shouldFade: boolean;
-  activeSnapPoint?: number | string | null;
-  setActiveSnapPoint: (o: number | string | null) => void;
   closeDrawer: () => void;
   openProp?: boolean;
   onOpenChange?: (o: boolean) => void;
   direction: DrawerDirection;
-  shouldScaleBackground: boolean;
-  setBackgroundColorOnScale: boolean;
   noBodyStyles: boolean;
   handleOnly?: boolean;
   container?: HTMLElement | null;
@@ -40,27 +29,17 @@ export const DrawerContext = React.createContext<DrawerContextValue>({
   onPress: () => {},
   onRelease: () => {},
   onDrag: () => {},
-  onNestedDrag: () => {},
-  onNestedOpenChange: () => {},
-  onNestedRelease: () => {},
   openProp: undefined,
   dismissible: false,
   isOpen: false,
   isDragging: false,
   keyboardIsOpen: { current: false },
-  snapPointsOffset: null,
-  snapPoints: null,
   handleOnly: false,
   modal: false,
-  shouldFade: false,
-  activeSnapPoint: null,
   onOpenChange: () => {},
-  setActiveSnapPoint: () => {},
   closeDrawer: () => {},
   direction: 'bottom',
   shouldAnimate: { current: true },
-  shouldScaleBackground: false,
-  setBackgroundColorOnScale: true,
   noBodyStyles: false,
   container: null,
   autoFocus: false,
