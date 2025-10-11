@@ -25,9 +25,6 @@ interface DrawerContextValue {
   openProp?: boolean;
   onOpenChange?: (o: boolean) => void;
   direction: DrawerDirection;
-  shouldScaleBackground: boolean;
-  setBackgroundColorOnScale: boolean;
-  noBodyStyles: boolean;
   handleOnly?: boolean;
   container?: HTMLElement | null;
   autoFocus?: boolean;
@@ -59,9 +56,6 @@ export const DrawerContext = React.createContext<DrawerContextValue>({
   closeDrawer: () => {},
   direction: 'bottom',
   shouldAnimate: { current: true },
-  shouldScaleBackground: false,
-  setBackgroundColorOnScale: true,
-  noBodyStyles: false,
   container: null,
   autoFocus: false,
 });

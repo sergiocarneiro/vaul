@@ -3,7 +3,7 @@ import { ANIMATION_DURATION } from './constants';
 import { openDrawer } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/without-scaled-background');
+  await page.goto('/base');
 });
 
 test.describe('Base tests', () => {

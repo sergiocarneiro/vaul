@@ -13,15 +13,12 @@ import {
   VELOCITY_THRESHOLD,
   CLOSE_THRESHOLD,
   SCROLL_LOCK_TIMEOUT,
-  BORDER_RADIUS,
   NESTED_DISPLACEMENT,
   WINDOW_TOP_OFFSET,
   DRAG_CLASS,
 } from './constants';
 import { DrawerDirection } from './types';
 import { useControllableState } from './use-controllable-state';
-import { useScaleBackground } from './use-scale-background';
-import { usePositionFixed } from './use-position-fixed';
 import { isIOS, isMobileFirefox } from './browser';
 
 export interface WithFadeFromProps {
@@ -58,17 +55,7 @@ export type DialogProps = {
    * @default 0.25
    */
   closeThreshold?: number;
-  /**
-   * When `true` the `body` doesn't get any styles assigned from Vaul
-   */
-  noBodyStyles?: boolean;
   onOpenChange?: (open: boolean) => void;
-  shouldScaleBackground?: boolean;
-  /**
-   * When `false` we don't change body's background color when the drawer is open.
-   * @default true
-   */
-  setBackgroundColorOnScale?: boolean;
   /**
    * Duration for which the drawer is not draggable after scrolling content inside of the drawer.
    * @default 500ms
@@ -132,7 +119,6 @@ export type DialogProps = {
    * Useful to revert any state changes for example.
    */
   onAnimationEnd?: (open: boolean) => void;
-  preventScrollRestoration?: boolean;
   autoFocus?: boolean;
 } & (WithFadeFromProps | WithoutFadeFromProps);
 
@@ -143,8 +129,6 @@ export function Root({
   onDrag: onDragProp,
   onRelease: onReleaseProp,
   snapPoints,
-  shouldScaleBackground = false,
-  setBackgroundColorOnScale = true,
   closeThreshold = CLOSE_THRESHOLD,
   scrollLockTimeout = SCROLL_LOCK_TIMEOUT,
   dismissible = true,
@@ -156,12 +140,10 @@ export function Root({
   modal = true,
   onClose,
   nested,
-  noBodyStyles = false,
   direction = 'bottom',
   defaultOpen = false,
   disablePreventScroll = true,
   snapToSequentialPoint = false,
-  preventScrollRestoration = false,
   repositionInputs = true,
   onAnimationEnd,
   container,
@@ -172,10 +154,6 @@ export function Root({
     prop: openProp,
     onChange: (o: boolean) => {
       onOpenChange?.(o);
-
-      if (!o && !nested) {
-        restorePositionSetting();
-      }
 
       setTimeout(() => {
         onAnimationEnd?.(o);
@@ -245,19 +223,6 @@ export function Root({
     isDisabled:
       !isOpen || isDragging || !modal || justReleased || !hasBeenOpened || !repositionInputs || !disablePreventScroll,
   });
-
-  const { restorePositionSetting } = usePositionFixed({
-    isOpen,
-    modal,
-    nested: nested ?? false,
-    hasBeenOpened,
-    preventScrollRestoration,
-    noBodyStyles,
-  });
-
-  function getScale() {
-    return (window.innerWidth - WINDOW_TOP_OFFSET) / window.innerWidth;
-  }
 
   function onPress(event: React.PointerEvent<HTMLDivElement>) {
     if (!dismissible && !snapPoints) return;
@@ -435,26 +400,6 @@ export function Root({
         );
       }
 
-      if (wrapper && overlayRef.current && shouldScaleBackground) {
-        // Calculate percentageDragged as a fraction (0 to 1)
-        const scaleValue = Math.min(getScale() + percentageDragged * (1 - getScale()), 1);
-        const borderRadiusValue = 8 - percentageDragged * 8;
-
-        const translateValue = Math.max(0, 14 - percentageDragged * 14);
-
-        set(
-          wrapper,
-          {
-            borderRadius: `${borderRadiusValue}px`,
-            transform: isVertical(direction)
-              ? `scale(${scaleValue}) translate3d(0, ${translateValue}px, 0)`
-              : `scale(${scaleValue}) translate3d(${translateValue}px, 0, 0)`,
-            transition: 'none',
-          },
-          true,
-        );
-      }
-
       if (!snapPoints) {
         const translateValue = absDraggedDistance * directionMultiplier;
 
@@ -550,8 +495,6 @@ export function Root({
 
   function resetDrawer() {
     if (!drawerRef.current) return;
-    const wrapper = document.querySelector('[data-vaul-drawer-wrapper]');
-    const currentSwipeAmount = getTranslate(drawerRef.current, direction);
 
     set(drawerRef.current, {
       transform: 'translate3d(0, 0, 0)',
@@ -562,30 +505,6 @@ export function Root({
       transition: `opacity ${TRANSITIONS.DURATION}s cubic-bezier(${TRANSITIONS.EASE.join(',')})`,
       opacity: '1',
     });
-
-    // Don't reset background if swiped upwards
-    if (shouldScaleBackground && currentSwipeAmount && currentSwipeAmount > 0 && isOpen) {
-      set(
-        wrapper,
-        {
-          borderRadius: `${BORDER_RADIUS}px`,
-          overflow: 'hidden',
-          ...(isVertical(direction)
-            ? {
-                transform: `scale(${getScale()}) translate3d(0, calc(env(safe-area-inset-top) + 14px), 0)`,
-                transformOrigin: 'top',
-              }
-            : {
-                transform: `scale(${getScale()}) translate3d(calc(env(safe-area-inset-top) + 14px), 0, 0)`,
-                transformOrigin: 'left',
-              }),
-          transitionProperty: 'transform, border-radius',
-          transitionDuration: `${TRANSITIONS.DURATION}s`,
-          transitionTimingFunction: `cubic-bezier(${TRANSITIONS.EASE.join(',')})`,
-        },
-        true,
-      );
-    }
   }
 
   function cancelDrag() {
@@ -787,9 +706,6 @@ export function Root({
           snapPointsOffset,
           activeSnapPointIndex,
           direction,
-          shouldScaleBackground,
-          setBackgroundColorOnScale,
-          noBodyStyles,
           container,
           autoFocus,
         }}
@@ -858,7 +774,6 @@ export const Content = React.forwardRef<HTMLDivElement, ContentProps>(function (
   const lastKnownPointerEventRef = React.useRef<React.PointerEvent<HTMLDivElement> | null>(null);
   const wasBeyondThePointRef = React.useRef(false);
   const hasSnapPoints = snapPoints && snapPoints.length > 0;
-  useScaleBackground();
 
   const isDeltaInDirection = (delta: { x: number; y: number }, direction: DrawerDirection, threshold = 0) => {
     if (wasBeyondThePointRef.current) return true;
