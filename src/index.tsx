@@ -716,7 +716,7 @@ export const Overlay = React.forwardRef<HTMLDivElement, React.ComponentPropsWith
     const onMouseUp = React.useCallback((event: React.PointerEvent<HTMLDivElement>) => onRelease(event), [onRelease]);
 
     // Overlay is the component that is locking scroll, removing it will unlock the scroll without having to dig into React Aria's Modal library
-    if (!modal) {
+    if (!modal || !isOpen) {
       return null;
     }
 
@@ -758,6 +758,11 @@ export const Content = React.forwardRef<HTMLDivElement, ContentProps>(function (
     dismissible,
     closeDrawer,
   } = useDrawerContext();
+  
+  // Don't render content when drawer is closed
+  if (!isOpen) {
+    return null;
+  }
   // Needed to use transition instead of animations
   const [delayedSnapPoints, setDelayedSnapPoints] = React.useState(false);
   const composedRef = useComposedRefs(ref, drawerRef);
