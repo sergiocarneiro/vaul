@@ -1,6 +1,5 @@
 'use client';
 
-import { DialogTrigger, Modal, ModalOverlay, Dialog, Button } from 'react-aria-components';
 import React from 'react';
 import { DrawerContext, useDrawerContext } from './context';
 import './style.css';
@@ -1037,79 +1036,38 @@ export function NestedRoot({ onDrag, onOpenChange, open: nestedIsOpen, ...rest }
   );
 }
 
-// Trigger component that works with React Aria
-export const Trigger = React.forwardRef<
-  HTMLButtonElement,
-  React.ComponentPropsWithoutRef<typeof Button> & { asChild?: boolean }
->(function ({ children, asChild, ...props }, ref) {
-  const { isOpen, onOpenChange } = useDrawerContext();
+// Trigger component that works with button children
+export const Trigger = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement> & { asChild?: boolean }>(
+  function ({ children, asChild, ...props }, ref) {
+    const { isOpen, onOpenChange } = useDrawerContext();
 
-  // If asChild is true, clone the child and add the onClick handler
-  if (asChild && React.isValidElement(children)) {
-    return React.cloneElement(children as React.ReactElement<any>, {
-      onClick: (e: React.MouseEvent) => {
-        (children as React.ReactElement<any>).props.onClick?.(e);
-        if (onOpenChange) {
-          onOpenChange(!isOpen);
-        }
-      },
-      ref,
-    });
-  }
+    const handleClick = () => {
+      if (onOpenChange) {
+        onOpenChange(!isOpen);
+      }
+    };
 
-  return (
-    <Button
-      {...props}
-      ref={ref}
-      onPress={() => {
-        if (onOpenChange) {
-          onOpenChange(!isOpen);
-        }
-      }}
-    >
-      {children}
-    </Button>
-  );
-});
+    // If asChild is true, clone the child and add the onClick handler
+    if (asChild && React.isValidElement(children)) {
+      return React.cloneElement(children as React.ReactElement<any>, {
+        ...props,
+        onClick: (e: React.MouseEvent) => {
+          (children as React.ReactElement<any>).props.onClick?.(e);
+          handleClick();
+        },
+        ref,
+      });
+    }
+
+    return (
+      <button {...props} ref={ref as React.Ref<HTMLButtonElement>} onClick={handleClick}>
+        {children}
+      </button>
+    );
+  },
+);
 
 Trigger.displayName = 'Drawer.Trigger';
-
-// Drawer component that wraps everything with React Aria's ModalOverlay, Modal, and Dialog
-type DrawerProps = {
-  children: React.ReactNode | ((props: { close: () => void }) => React.ReactNode);
-};
-
-export const DrawerComponent = React.forwardRef<HTMLDivElement, DrawerProps>(function ({ children }, ref) {
-  const { isOpen, onOpenChange, modal, closeDrawer, dismissible } = useDrawerContext();
-
-  const handleClose = React.useCallback(() => {
-    if (dismissible) {
-      closeDrawer();
-    }
-  }, [dismissible, closeDrawer]);
-
-  const content = typeof children === 'function' ? children({ close: handleClose }) : children;
-
-  if (!modal) {
-    // Non-modal drawer - render without ModalOverlay
-    return <>{content}</>;
-  }
-
-  return (
-    <ModalOverlay
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      isDismissable={dismissible}
-      className="vaul-modal-overlay"
-    >
-      <Modal className="vaul-modal">
-        <Dialog className="vaul-dialog">{content}</Dialog>
-      </Modal>
-    </ModalOverlay>
-  );
-});
-
-DrawerComponent.displayName = 'Drawer';
 
 export const Drawer = {
   Root,
@@ -1118,5 +1076,4 @@ export const Drawer = {
   Overlay,
   Trigger,
   Handle,
-  Drawer: DrawerComponent,
 };

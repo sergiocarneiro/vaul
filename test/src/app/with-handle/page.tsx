@@ -19,7 +19,7 @@ export default function Page() {
           <button data-testid="trigger">Open Drawer</button>
         </Drawer.Trigger>
         <Drawer.Overlay className="fixed inset-0 bg-black/40" />
-        <Drawer.Portal>
+        
           <Drawer.Content
             data-testid="content"
             className="fixed flex flex-col bg-white border border-gray-200 border-b-none rounded-t-[10px] bottom-0 left-0 right-0 h-full max-h-[97%] mx-[-1px]"
@@ -149,7 +149,7 @@ export default function Page() {
               </div>
             </div>
           </Drawer.Content>
-        </Drawer.Portal>
+        
       </Drawer.Root>
     </div>
   );

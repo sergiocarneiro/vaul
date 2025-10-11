@@ -11,7 +11,7 @@ export default function Page() {
         <Drawer.Trigger data-testid="trigger" asChild onClick={() => setOpen(true)}>
           <button>Open Drawer</button>
         </Drawer.Trigger>
-        <Drawer.Portal>
+        
           <Drawer.Overlay className="fixed inset-0 bg-black/40" />
           <Drawer.Content
             data-testid="content"
@@ -20,7 +20,7 @@ export default function Page() {
             <div className="p-4 bg-white rounded-t-[10px] flex-1">
               <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-zinc-300 mb-8" />
               <div className="max-w-md mx-auto">
-                <Drawer.Title className="font-medium mb-4">Unstyled drawer for React.</Drawer.Title>
+                <h2 className="font-medium mb-4">Unstyled drawer for React.</h2>
                 <p className="text-zinc-600 mb-2">
                   This component can be used as a replacement for a Dialog on mobile and tablet devices.
                 </p>
@@ -31,7 +31,7 @@ export default function Page() {
                     className="underline"
                     target="_blank"
                   >
-                    Radix&rsquo;s Dialog primitive
+                    React Aria Components
                   </a>{' '}
                   under the hood and is inspired by{' '}
                   <a
@@ -104,7 +104,7 @@ export default function Page() {
               </div>
             </div>
           </Drawer.Content>
-        </Drawer.Portal>
+        
       </Drawer.Root>
     </div>
   );

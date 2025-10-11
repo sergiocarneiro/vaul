@@ -1,15 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import { Drawer } from 'vaul';
 
 export default function Page() {
+  const [nestedOpen, setNestedOpen] = useState(false);
+  
   return (
     <div className="w-screen h-screen bg-white p-8 flex justify-center items-center" data-vaul-drawer-wrapper="">
       <Drawer.Root>
         <Drawer.Trigger asChild>
           <button data-testid="trigger">Open Drawer</button>
         </Drawer.Trigger>
-        <Drawer.Portal>
+        
           <Drawer.Overlay className="fixed inset-0 bg-black/40" />
           <Drawer.Content
             data-testid="content"
@@ -18,7 +21,7 @@ export default function Page() {
             <div className="p-4 bg-white rounded-t-[10px] flex-1">
               <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-gray-300 mb-8" />
               <div className="max-w-md mx-auto">
-                <Drawer.Title className="font-medium mb-4">Drawer for React.</Drawer.Title>
+                <h2 className="font-medium mb-4">Drawer for React.</h2>
                 <p className="text-gray-600 mb-2">
                   This component can be used as a Dialog replacement on mobile and tablet devices.
                 </p>
@@ -30,7 +33,7 @@ export default function Page() {
                     className="underline"
                     target="_blank"
                   >
-                    Radix&rsquo;s Dialog primitive
+                    React Aria Components
                   </a>{' '}
                   under the hood and is inspired by{' '}
                   <a
@@ -41,24 +44,24 @@ export default function Page() {
                     this tweet.
                   </a>
                 </p>
-                <Drawer.NestedRoot>
+                <Drawer.NestedRoot open={nestedOpen} onOpenChange={setNestedOpen}>
                   <Drawer.Trigger
                     data-testid="nested-trigger"
                     className="rounded-md mb-6 w-full bg-gray-900 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-600"
                   >
                     Open Second Drawer
                   </Drawer.Trigger>
-                  <Drawer.Portal>
+                  
                     <Drawer.Overlay className="fixed inset-0 bg-black/40" />
                     <Drawer.Content
                       data-testid="nested-content"
                       className="bg-gray-100 flex flex-col rounded-t-[10px] h-full mt-24 max-h-[94%] fixed bottom-0 left-0 right-0"
                     >
-                      <Drawer.Close data-testid="nested-close">Close</Drawer.Close>
+                      <button data-testid="nested-close" onClick={() => setNestedOpen(false)}>Close</button>
                       <div className="p-4 bg-white rounded-t-[10px] flex-1">
                         <div className="mx-auto w-12 h-1.5 flex-shrink-0 rounded-full bg-gray-300 mb-8" />
                         <div className="max-w-md mx-auto">
-                          <Drawer.Title className="font-medium mb-4">This drawer is nested.</Drawer.Title>
+                          <h2 className="font-medium mb-4">This drawer is nested.</h2>
                           <p className="text-gray-600 mb-2">
                             Place a <span className="font-mono text-[15px] font-semibold">`Drawer.NestedRoot`</span>{' '}
                             inside another drawer and it will be nested automatically for you.
@@ -127,7 +130,7 @@ export default function Page() {
                         </div>
                       </div>
                     </Drawer.Content>
-                  </Drawer.Portal>
+                  
                 </Drawer.NestedRoot>
               </div>
             </div>
@@ -182,7 +185,7 @@ export default function Page() {
               </div>
             </div>
           </Drawer.Content>
-        </Drawer.Portal>
+        
       </Drawer.Root>
     </div>
   );
